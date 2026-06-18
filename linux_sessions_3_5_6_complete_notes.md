@@ -53,6 +53,353 @@ Target system: RHEL 10 / Linux server practice.
 
 ---
 
+## Session 3 Learning Goal
+
+Session 3 ka main goal learner ko Linux server ke basic administration workflow se introduce karna hai.
+
+Is session ko ek real DevOps story ke through samjho:
+
+```text
+Company ne ek new Linux server diya
+-> Admin user aur group create karega
+-> Required software install karega
+-> Network/IP check karega
+-> SSH se remote access configure karega
+-> Files ki permissions secure karega
+-> Apache install karke website run karega
+-> Connectivity issue troubleshoot karega
+```
+
+### Session 3 Concept Map
+
+| Concept | Kya Hai? | Kyu Use Hota Hai? | Kahan Use Hoga? |
+|---|---|---|---|
+| Linux commands | Terminal instructions | Server operate karne ke liye | Daily Linux administration |
+| Users and groups | Login identities and teams | Access separate/control karne ke liye | Company servers |
+| DNF/YUM | Package managers | Software install/update karne ke liye | RHEL servers |
+| Network architecture | Devices ke communication ka structure | Data flow samajhne ke liye | Internet, LAN, cloud |
+| SSH | Secure remote login | Door se server manage karne ke liye | Cloud VM, data center |
+| Permissions | File access rules | Data secure rakhne ke liye | Scripts, configs, shared files |
+| Apache | Web server | Website/web page serve karne ke liye | Web hosting |
+| Troubleshooting | Problem find and fix process | Downtime reduce karne ke liye | Production support |
+
+### Linux Administrator Ka Typical Workflow
+
+| Step | Admin Kya Karega? | Example Command |
+|---|---|---|
+| 1 | Server identity check | `hostname`, `whoami` |
+| 2 | Network check | `ip addr`, `ping` |
+| 3 | User create | `useradd` |
+| 4 | Software install | `dnf install` |
+| 5 | Service start | `systemctl start` |
+| 6 | Firewall allow | `firewall-cmd` |
+| 7 | Remote access test | `ssh user@ip` |
+| 8 | Logs/status check | `systemctl status` |
+
+---
+
+## Detailed Theory - Linux Commands
+
+### Linux Command Kya Hai?
+
+Linux command ek instruction hai jo shell ko diya jaata hai. Shell command ko read karta hai, kernel/system se required action karwata hai, aur result terminal par show karta hai.
+
+Simple flow:
+
+```text
+User types command -> Shell interprets command -> Linux performs action -> Terminal shows output
+```
+
+### Kahan Use Hota Hai?
+
+- Server setup
+- File management
+- User management
+- Software installation
+- Service monitoring
+- Network troubleshooting
+- Automation scripts
+
+### Important Command Structure
+
+```text
+command option argument
+```
+
+Example:
+
+```bash
+ls -l /etc
+```
+
+| Part | Meaning |
+|---|---|
+| `ls` | Command |
+| `-l` | Option, long format |
+| `/etc` | Argument/path |
+
+---
+
+## Detailed Theory - Users and Groups
+
+### User Kya Hai?
+
+User Linux system ki identity hai. Har user ka unique UID, home directory, default shell aur permissions hoti hain.
+
+### Group Kya Hai?
+
+Group multiple users ka collection hai. Group ke through ek hi permission multiple users ko di ja sakti hai.
+
+Real-world example:
+
+Company mein 5 developers ko same project folder access chahiye. Har user ko individually permission dene ke bajay `developers` group bana kar folder group permission assign kar sakte hain.
+
+### Kahan Use Hota Hai?
+
+- Employee login accounts
+- Developer teams
+- Shared application folders
+- Database administration
+- Limited server access
+
+### Technical Files
+
+| File | Purpose |
+|---|---|
+| `/etc/passwd` | User account information |
+| `/etc/group` | Group information |
+| `/etc/shadow` | Password hash and aging information |
+| `/home/username` | User home directory |
+
+---
+
+## Detailed Theory - DNF and YUM
+
+### Package Manager Kya Hai?
+
+Package manager software install karne ka controlled system hai. Yeh package ke saath required dependencies bhi install karta hai.
+
+Manual software installation difficult ho sakti hai because required libraries missing ho sakti hain. DNF automatically repository se correct package aur dependencies download karta hai.
+
+### DNF Kaise Work Karta Hai?
+
+```text
+dnf command -> Repository metadata check -> Package download -> Dependency resolution -> Installation
+```
+
+### Kahan Use Hota Hai?
+
+- Apache install
+- Git install
+- htop install
+- Security updates
+- Package remove/update
+
+`yum` older/common command hai. Modern RHEL mein `dnf` backend/preferred command hai.
+
+---
+
+## Detailed Theory - Network Architecture
+
+### Network Kya Hai?
+
+Network connected devices ka group hai jo data exchange karte hain. Internet duniya bhar ke multiple networks ka combination hai.
+
+### Data Kaise Travel Karta Hai?
+
+```text
+Application creates data
+-> Operating system packets banata hai
+-> Switch local network mein forward karta hai
+-> Router destination network choose karta hai
+-> Internet service provider data carry karta hai
+-> Destination server response bhejta hai
+```
+
+### Main Components
+
+| Component | Work |
+|---|---|
+| Client | Request send karta hai |
+| Server | Request process karke response deta hai |
+| Switch | Same local network devices connect karta hai |
+| Router | Different networks connect karta hai |
+| DNS | Domain name ko IP mein convert karta hai |
+| Firewall | Network traffic allow/block karta hai |
+| Port | Specific service identify karta hai |
+
+### Kahan Use Hota Hai?
+
+- Website access
+- SSH remote login
+- Cloud servers
+- File transfer
+- Application APIs
+- Database connections
+
+---
+
+## Detailed Theory - Public and Private IP
+
+### Private IP
+
+Private IP local network ke andar use hota hai. Is address ko direct public internet se normally access nahi kar sakte.
+
+Example:
+
+```text
+192.168.1.20
+```
+
+### Public IP
+
+Public IP internet par organization/router/server ko identify karta hai.
+
+Example:
+
+```text
+203.0.113.10
+```
+
+### NAT Ka Role
+
+Home/office router NAT use karke multiple private IP devices ko ek public IP ke through internet access deta hai.
+
+```text
+Private devices -> Router/NAT -> Public IP -> Internet
+```
+
+### Kahan Use Hota Hai?
+
+| IP Type | Use |
+|---|---|
+| Private IP | Internal VM, office LAN, database subnet |
+| Public IP | Public web server, SSH access, internet gateway |
+
+---
+
+## Detailed Theory - SSH
+
+### SSH Kya Hai?
+
+SSH secure network protocol hai jo encrypted remote terminal connection provide karta hai. Admin physically server ke paas jaaye bina server manage kar sakta hai.
+
+### SSH Kaise Work Karta Hai?
+
+```text
+SSH client connects to server port 22
+-> Server identity verify hoti hai
+-> User authentication hoti hai
+-> Encrypted session establish hota hai
+-> Remote commands securely run hote hain
+```
+
+### SSH Ke Main Parts
+
+| Part | Meaning |
+|---|---|
+| SSH client | Jahan se connection start hota hai |
+| SSH server (`sshd`) | Remote server par service |
+| Port 22 | Default SSH port |
+| Authentication | Password ya key verification |
+| Encryption | Network data secure karta hai |
+
+### Kahan Use Hota Hai?
+
+- AWS EC2 access
+- Azure/GCP Linux VM access
+- Data center server administration
+- GitHub SSH authentication
+- Secure file transfer
+
+### Password vs Key Authentication
+
+| Password | SSH Key |
+|---|---|
+| User password type karta hai | Cryptographic key use hoti hai |
+| Brute-force risk zyada | More secure |
+| Easy setup | Initial setup required |
+| Automation ke liye weak | Automation ke liye suitable |
+
+---
+
+## Detailed Theory - File Permissions
+
+### Permissions Kyu Chahiye?
+
+Linux multi-user system hai. Har user ko har file access nahi milna chahiye. Permissions data ko unauthorized read, change aur execution se protect karti hain.
+
+### Permission Structure
+
+```text
+-rwxr-xr--
+```
+
+Breakdown:
+
+| Part | Meaning |
+|---|---|
+| First character | File type |
+| `rwx` | Owner permissions |
+| `r-x` | Group permissions |
+| `r--` | Others permissions |
+
+### File vs Directory Permissions
+
+| Permission | File par Meaning | Directory par Meaning |
+|---|---|---|
+| `r` | Content read | Directory list |
+| `w` | Content modify | Files create/delete |
+| `x` | Execute file | Directory enter/access |
+
+### Kahan Use Hota Hai?
+
+- Shell scripts executable banana
+- SSH private keys protect karna
+- Web server files readable banana
+- Shared folders control karna
+- Configuration files secure karna
+
+---
+
+## Detailed Theory - Apache Web Server
+
+### Web Server Kya Hai?
+
+Web server HTTP request receive karta hai aur browser/client ko web content return karta hai.
+
+Apache ka RHEL package/service name `httpd` hai.
+
+### Request Flow
+
+```text
+Browser requests server IP
+-> Request port 80 par aati hai
+-> Apache request receive karta hai
+-> /var/www/html se file read karta hai
+-> Browser ko HTML response deta hai
+```
+
+### Kahan Use Hota Hai?
+
+- Static website hosting
+- Internal company portal
+- Application reverse proxy
+- Development/testing server
+- Web-based documentation
+
+### Required Components
+
+| Component | Role |
+|---|---|
+| `httpd` package | Apache software |
+| `httpd` service | Running web server process |
+| `/var/www/html` | Default website directory |
+| Port 80 | HTTP traffic |
+| Firewall rule | Remote access allow karta hai |
+
+---
+
 ## 1. Linux Command Review
 
 ### Topic Explanation
@@ -533,6 +880,241 @@ ss -tulnp | grep :80
 
 ---
 
+## Session 5 Learning Goal
+
+Session 5 ka goal learner ko network communication, secure SSH keys, Windows-to-Linux file transfer aur Linux processes ko monitor/control karna sikhana hai.
+
+Real DevOps workflow:
+
+```text
+Engineer network/IP verify karta hai
+-> Required port check karta hai
+-> SSH key generate karta hai
+-> Remote server login karta hai
+-> Files transfer karta hai
+-> Running processes monitor karta hai
+-> Problem process control karta hai
+```
+
+### Session 5 Concept Map
+
+| Concept | Kya Hai? | Kahan Use Hota Hai? |
+|---|---|---|
+| IP address | Device ka network address | Server/client identification |
+| Port | Application/service number | SSH, HTTP, database |
+| Protocol | Communication rules | TCP, UDP, SSH, HTTP |
+| SSH keys | Secure authentication pair | Remote login, Git |
+| Git Bash | Windows Linux-like terminal | SSH and shell commands |
+| SCP | Secure file copy | Windows-Linux transfer |
+| Process | Running program | Applications and services |
+| `top`/`htop` | Live monitoring tools | CPU/memory troubleshooting |
+| Background job | Terminal ko block kiye bina process | Long-running tasks |
+
+---
+
+## Detailed Theory - IP Addresses, Ports and Protocols
+
+### IP Address Kya Hai?
+
+IP address network par device/interface ki logical identity hai. Data send karne ke liye source aur destination IP required hote hain.
+
+### Port Kya Hai?
+
+Ek server par multiple services run ho sakti hain. Port number decide karta hai incoming data kis application/service ko jaana chahiye.
+
+Example:
+
+```text
+Server IP: 192.168.1.50
+SSH: 192.168.1.50:22
+Web: 192.168.1.50:80
+```
+
+### Protocol Kya Hai?
+
+Protocol communication rules ka set hai.
+
+| Protocol | Use |
+|---|---|
+| TCP | Reliable connection |
+| UDP | Fast connectionless communication |
+| SSH | Secure remote terminal |
+| HTTP/HTTPS | Web communication |
+| DNS | Name resolution |
+
+### Data Communication Flow
+
+```text
+Application data
+-> Source IP and port
+-> Network packets
+-> Router path selection
+-> Destination IP and port
+-> Destination application
+```
+
+### Kahan Use Hota Hai?
+
+- Firewall rules
+- Application troubleshooting
+- Load balancer configuration
+- Database connections
+- SSH connectivity
+- Website access
+
+---
+
+## Detailed Theory - SSH Key Authentication
+
+### Key Pair Kya Hai?
+
+SSH key pair mein do keys hoti hain:
+
+| Key | Location | Rule |
+|---|---|---|
+| Private key | Client/local machine | Secret rakho, share mat karo |
+| Public key | Remote server | Server par copy kar sakte hain |
+
+### Authentication Kaise Work Hoti Hai?
+
+```text
+Client connection request bhejta hai
+-> Server authorized public key check karta hai
+-> Client private key se proof deta hai
+-> Keys mathematically verify hoti hain
+-> Login allow hota hai
+```
+
+Private key network par send nahi hoti. Isi wajah se key authentication secure hoti hai.
+
+### Important Files
+
+| File | Meaning |
+|---|---|
+| `~/.ssh/id_ed25519` | Private key |
+| `~/.ssh/id_ed25519.pub` | Public key |
+| `~/.ssh/authorized_keys` | Server par allowed public keys |
+| `~/.ssh/known_hosts` | Connected servers ke host keys |
+
+### Kahan Use Hota Hai?
+
+- Cloud VM login
+- Automated deployment
+- GitHub/GitLab access
+- Ansible server management
+- Secure scripts
+
+---
+
+## Detailed Theory - Git Bash
+
+Git Bash Windows par Bash-like terminal provide karta hai. Isse Windows user `ssh`, `scp`, `ls`, `pwd`, `cat`, `ssh-keygen` jaise commands use kar sakta hai.
+
+### Kahan Use Hota Hai?
+
+- Windows se Linux VM access
+- SSH key generation
+- Git operations
+- SCP file transfer
+- Linux command practice
+
+Important:
+
+Git Bash Linux operating system nahi hai. Yeh Windows par shell environment/tool hai.
+
+---
+
+## Detailed Theory - File Transfer
+
+### SCP Kya Hai?
+
+SCP ka full form Secure Copy Protocol hai. Yeh SSH connection ke through encrypted file transfer karta hai.
+
+### Transfer Directions
+
+```text
+Local -> Remote
+Remote -> Local
+```
+
+### Kahan Use Hota Hai?
+
+- Configuration file server par copy
+- Logs local machine par download
+- Website files upload
+- Backup transfer
+- Script deployment
+
+SCP syntax:
+
+```text
+scp source destination
+```
+
+Remote path format:
+
+```text
+user@server-ip:/remote/path
+```
+
+---
+
+## Detailed Theory - Linux Processes
+
+### Process Kya Hai?
+
+Process running program ka instance hai. Jab command/application run hoti hai, Linux usko process ID (PID), memory aur CPU resources assign karta hai.
+
+### Main Process Information
+
+| Field | Meaning |
+|---|---|
+| PID | Unique process ID |
+| PPID | Parent process ID |
+| USER | Process owner |
+| CPU | CPU usage |
+| MEM | Memory usage |
+| COMMAND | Running command |
+
+### Foreground Process
+
+Foreground process current terminal use karta hai. Process complete hone tak prompt return nahi hota.
+
+Example:
+
+```bash
+sleep 100
+```
+
+### Background Process
+
+Background process terminal ko free rakhta hai.
+
+Example:
+
+```bash
+sleep 100 &
+```
+
+### Process Monitoring Kahan Use Hota Hai?
+
+- High CPU issue identify
+- Memory leak check
+- Stuck application find
+- Service process verify
+- Long-running jobs monitor
+
+### `ps`, `top`, `htop`, `jobs` Difference
+
+| Tool | Use |
+|---|---|
+| `ps` | Process snapshot |
+| `top` | Live process view |
+| `htop` | Interactive graphical terminal view |
+| `jobs` | Current shell ke background jobs |
+
+---
+
 ## 1. Networking Fundamentals
 
 ### Topic Explanation
@@ -756,6 +1338,334 @@ htop
 - User management commands
 - Date command restrictions
 - `which` command usage
+
+---
+
+## Session 6 Learning Goal
+
+Session 6 ka main goal repetitive Linux tasks automate karna aur users ko controlled administrative access dena hai.
+
+Real administration story:
+
+```text
+Admin ko daily report generate karni hai
+-> Shell script banata hai
+-> Script permission set karta hai
+-> Cron schedule configure karta hai
+-> Output log verify karta hai
+-> New user create karta hai
+-> User ko sirf required sudo command allow karta hai
+-> Unauthorized commands restrict karta hai
+```
+
+### Session 6 Concept Map
+
+| Concept | Kya Hai? | Kahan Use Hota Hai? |
+|---|---|---|
+| Shell script | Commands ki executable file | Automation |
+| Cron | Time-based scheduler | Backup, cleanup, reports |
+| Crontab | User cron configuration | Custom schedules |
+| RBAC | Role-based permissions | Enterprise access control |
+| Sudo | Limited elevated access | Admin commands |
+| Sudoers | Sudo rules configuration | Command restrictions |
+| `which` | Command ka full path | Sudo rules |
+| Permissions | Script/file access | Secure automation |
+
+---
+
+## Detailed Theory - Linux Automation
+
+### Automation Kya Hai?
+
+Automation ka matlab repetitive task ko manual run karne ke bajay system se automatically execute karwana.
+
+Manual process:
+
+```text
+Admin login -> Command run -> Output save -> Daily repeat
+```
+
+Automated process:
+
+```text
+Script ready -> Schedule configure -> Linux automatically run karta hai
+```
+
+### Kahan Use Hota Hai?
+
+- Daily backup
+- Log cleanup
+- Disk usage report
+- Database dump
+- Health check
+- Temporary files deletion
+- Email/report generation
+
+Automation ke two important parts:
+
+| Part | Role |
+|---|---|
+| Shell script | Kya task perform hoga |
+| Cron schedule | Task kab perform hoga |
+
+---
+
+## Detailed Theory - Shell Scripts
+
+### Shell Script Kya Hai?
+
+Shell script text file hoti hai jisme Linux commands sequence mein likhe hote hain. Script run hone par commands top-to-bottom execute hote hain.
+
+### Shebang Kya Hai?
+
+```bash
+#!/bin/bash
+```
+
+Shebang system ko batata hai script kis interpreter se run hogi.
+
+### Script Execution Flow
+
+```text
+Script file
+-> Execute permission check
+-> Bash interpreter start
+-> Commands line-by-line execute
+-> Output/error generate
+```
+
+### Kahan Use Hota Hai?
+
+- Server setup scripts
+- Deployment
+- Backup
+- Monitoring
+- Cron automation
+- User creation
+
+---
+
+## Detailed Theory - Cron and Crontab
+
+### Cron Kya Hai?
+
+Cron Linux ka time-based job scheduler hai. Cron daemon background mein schedules check karta hai aur correct time par commands run karta hai.
+
+### Crontab Kya Hai?
+
+Crontab user-specific schedule file hai. Har user apne cron jobs configure kar sakta hai.
+
+### Cron Working Flow
+
+```text
+User adds crontab entry
+-> Cron daemon schedule read karta hai
+-> Time match hota hai
+-> Command/script run hoti hai
+-> Output configured file/email mein ja sakta hai
+```
+
+### Five Time Fields
+
+```text
+minute hour day-of-month month day-of-week command
+```
+
+| Field | Valid Range |
+|---|---|
+| Minute | 0-59 |
+| Hour | 0-23 |
+| Day of month | 1-31 |
+| Month | 1-12 |
+| Day of week | 0-7 |
+
+### Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `*` | Every value |
+| `,` | Multiple values |
+| `-` | Range |
+| `/` | Step interval |
+
+Examples:
+
+| Schedule | Meaning |
+|---|---|
+| `* * * * *` | Every minute |
+| `*/5 * * * *` | Every 5 minutes |
+| `0 2 * * *` | Daily 2 AM |
+| `0 9 * * 1-5` | Weekdays 9 AM |
+
+### Kahan Use Hota Hai?
+
+- Regular backup
+- Log rotation
+- Scheduled reports
+- Application maintenance
+- Cleanup jobs
+
+---
+
+## Detailed Theory - User Access Control
+
+### Access Control Kya Hai?
+
+Access control decide karta hai kaunsa user kaunsa resource ya command use kar sakta hai.
+
+Security principle:
+
+```text
+User ko sirf utni permission do jitni uske work ke liye required hai.
+```
+
+Isse Principle of Least Privilege bolte hain.
+
+### Access Control Levels
+
+| Level | Example |
+|---|---|
+| File permission | Read/write/execute |
+| Group membership | Shared team access |
+| Sudo rule | Specific admin command |
+| Service access | Restart only one service |
+| Network firewall | Specific port access |
+
+---
+
+## Detailed Theory - RBAC
+
+### RBAC Kya Hai?
+
+RBAC ka full form Role-Based Access Control hai. Permission direct individual user ko dene ke bajay role/group ko assign hoti hai.
+
+Example:
+
+```text
+User Aman -> Developer role -> Application logs access
+User Sara -> Admin role -> Service restart access
+User Ravi -> Auditor role -> Read-only report access
+```
+
+### Benefits
+
+- Permission management easy
+- Consistent access
+- Security improve
+- Employee role change easy
+- Audit simple
+
+### Kahan Use Hota Hai?
+
+- Enterprise Linux servers
+- Kubernetes
+- Cloud IAM
+- Databases
+- DevOps teams
+
+---
+
+## Detailed Theory - Sudo
+
+### Sudo Kya Hai?
+
+`sudo` normal user ko controlled elevated privileges ke saath command run karne deta hai.
+
+User ko full root password dene ki zaroorat nahi hoti. Sudoers rule decide karta hai user kya run kar sakta hai.
+
+### Sudo Flow
+
+```text
+User sudo command run karta hai
+-> Sudoers policy check hoti hai
+-> Authentication hoti hai
+-> Allowed command elevated privilege se run hoti hai
+-> Action log ho sakta hai
+```
+
+### Kahan Use Hota Hai?
+
+- Package install
+- Service restart
+- Configuration edit
+- User management
+- Firewall management
+
+---
+
+## Detailed Theory - Sudoers Configuration
+
+### Sudoers File
+
+Main configuration:
+
+```text
+/etc/sudoers
+```
+
+Additional rules:
+
+```text
+/etc/sudoers.d/
+```
+
+### `visudo` Kyu Use Karte Hain?
+
+`visudo` syntax validate karta hai. Wrong sudoers syntax system admin access break kar sakti hai.
+
+### Rule Structure
+
+```text
+user host=(run-as-user) command
+```
+
+Example:
+
+```text
+dev1 ALL=(root) /usr/bin/systemctl restart httpd
+```
+
+Meaning:
+
+| Part | Meaning |
+|---|---|
+| `dev1` | Rule kis user ke liye |
+| `ALL` | Any host |
+| `(root)` | Command root ke form mein run |
+| Command path | Sirf allowed command |
+
+### Command Full Path Kyu Chahiye?
+
+Sudoers exact executable identify karta hai. `which` command full path find karne ke liye use hota hai.
+
+```bash
+which date
+```
+
+Output:
+
+```text
+/usr/bin/date
+```
+
+---
+
+## Detailed Theory - Troubleshooting Cron Jobs
+
+Cron job run na ho toh check:
+
+| Check | Command/Reason |
+|---|---|
+| Cron entry | `crontab -l` |
+| Script executable | `ls -l script.sh` |
+| Full paths | Cron limited environment use karta hai |
+| Script manually run | `/path/script.sh` |
+| Cron service | `systemctl status crond` |
+| Logs | `journalctl -u crond` |
+
+Important:
+
+Cron environment interactive terminal se different hota hai. Scripts mein full command paths aur full file paths use karna reliable hota hai.
 
 ---
 
